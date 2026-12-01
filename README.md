@@ -6,7 +6,7 @@ ke klasifikaci, tentokrát metodou **Support Vector Machines (SVM)**. V Cvičen�
 třídy. SVM hledá přímku, kolem níž je **nejširší volné pásmo**. Taková hranice
 je stabilnější a lépe zobecňuje na nová data.
 
-Jádrem cvičení je **kernelový trik**. SVM se trénuje v **duální formulaci**,
+Těžištěm cvičení je **kernelový trik**. SVM se trénuje v **duální formulaci**,
 ve které data vstupují do výpočtu výhradně přes skalární součiny dvojic bodů.
 Skalární součin lze nahradit **jádrem** (*kernel*), tedy funkcí podobnosti
 dvou bodů. Tím se SVM bez jakékoli změny algoritmu naučí nelineární hranici:
@@ -124,9 +124,9 @@ cviceni-12-template/
 > referenční implementace ze `sklearn`. Všechny hlášky nedokončených částí
 > začínají `Úkol:` a týkají se jen tohoto cvičení.
 
-> **Tři balíčky, tři role.** `src/` je **látka cvičení**: jádra a SVM, které
-> programujete. `dataio/` přivádí **data a nastavení dovnitř a výsledky ven**
-> (načtení, rozdělení, konfigurace, grafy). `utils/` je **orchestrace
+> **Rozdělení kódu do balíčků.** `src/` obsahuje **látku cvičení**: jádra
+> a SVM, které programujete. `dataio/` zajišťuje **vstup dat a nastavení
+> a výstup výsledků** (načtení, rozdělení, konfigurace, grafy). `utils/` je **orchestrace
 > pipeline**: hlášky, přepravky výsledků mezi fázemi, trénink s kontrolou
 > průběhu a metriky klasifikace. Závislosti vedou jen jedním směrem, `utils/` používá `src/`
 > i `dataio/`, nikdy naopak. Vstupní skript `cviceni_12.py` obsahuje jen
@@ -184,8 +184,8 @@ Pipeline má dvě části a **každá fáze má vlastní ošetření chyb**:
 Dokud nejsou úkoly hotové, fáze, která narazí na nedokončenou část, skončí
 hláškou `[NENI HOTOVO] Úkol: …` a pipeline **pokračuje další fází**. Selže-li
 již doplněná část (nesplněný assert, nesouhlasící tvary tenzorů), fáze skončí
-hláškou `[CHYBA IMPLEMENTACE]` s popisem výjimky. Holý traceback se
-nevypisuje. Fáze, která závisí na neúspěšné předchozí fázi, se ohlásí jako
+hláškou `[CHYBA IMPLEMENTACE]` s popisem výjimky. Úplný výpis zásobníku
+volání (*traceback*) se nevypisuje. Fáze, která závisí na neúspěšné předchozí fázi, se ohlásí jako
 `[PRESKOCENO]` s uvedením důvodu.
 
 Další hlášky:
@@ -254,13 +254,13 @@ kterém zůstane mimo pásmo, hranici nezmění.
 oddělujících přímek. Vpravo: SVM najde jedinou přímku s nejširším pásmem
 (čárkovaně), určenou třemi support vektory (kroužky).*
 
-> **Most k perceptronu.** Perceptron trestá bod jen tehdy, když leží na
+> **Vztah k perceptronu.** Perceptron trestá bod jen tehdy, když leží na
 > nesprávné straně: ztráta $\max(0, -y\,g(\mathbf{x}))$. SVM používá
 > **hinge ztrátu** $\max(0, 1 - y\,g(\mathbf{x}))$: trestá i správně
 > zařazený bod, pokud leží uvnitř pásma, tedy blíže než $y\,g(\mathbf{x})=1$.
 > K tomu přidává regularizaci $\lVert\mathbf{w}\rVert^2$, která pásmo
-> rozšiřuje. SVM je tedy perceptron, který navíc vyžaduje bezpečnostní
-> odstup.
+> rozšiřuje. SVM lze tedy chápat jako perceptron doplněný o požadavek
+> minimálního odstupu bodů od hranice.
 
 ### 3. Odvození úlohy maximálního pásma (primár)
 
@@ -288,8 +288,8 @@ sítí z Cvičení 10 a 11.
 
 Primár je úloha **s podmínkami**: minimalizuje se $\tfrac12\lVert\mathbf{w}\rVert^2$,
 ale jen mezi těmi $\mathbf{w}, b$, které splňují $y_i g(\mathbf{x}_i)\ge 1$
-pro všechny body. Gradientní metody z předchozích cvičení umějí jen úlohy
-bez podmínek. Standardním nástrojem pro převod jsou Lagrangeovy multiplikátory.
+pro všechny body. Gradientní metody z předchozích cvičení jsou určeny jen
+pro úlohy bez podmínek. Standardním nástrojem pro převod jsou Lagrangeovy multiplikátory.
 
 > **Lagrangeovy multiplikátory** jsou nástroj pro optimalizaci s podmínkami.
 > Každá podmínka dostane vlastní pomocnou proměnnou, **multiplikátor**
@@ -297,7 +297,7 @@ bez podmínek. Standardním nástrojem pro převod jsou Lagrangeovy multiplikát
 > Vznikne jediná funkce, **Lagrangián** $\mathcal{L}$, jejíž stacionární
 > bod (nulové derivace) odpovídá řešení původní úlohy s podmínkami.
 >
-> **Myšlenka na rovnostní podmínce.** Úloha: minimalizovat $f(x, y) = x^2 + y^2$
+> **Princip na příkladu s rovnostní podmínkou.** Úloha: minimalizovat $f(x, y) = x^2 + y^2$
 > (čtverec vzdálenosti od počátku) za podmínky $x + y = 2$ (bod musí ležet na
 > přímce). Bez podmínky je minimum v počátku, ten však na přímce neleží.
 > Hledá se tedy bod přímky nejbližší počátku. V takovém bodě se vrstevnice
@@ -317,12 +317,12 @@ bez podmínek. Standardním nástrojem pro převod jsou Lagrangeovy multiplikát
 > podmínku $x + y = 2$. Řešení je $x = y = 1$, $\lambda = 2$ a minimum
 > $f = 2$.
 >
-> **Co multiplikátor sleduje.** Hodnota $\lambda$ udává, **jak citlivé je
+> **Interpretace multiplikátoru.** Hodnota $\lambda$ udává, **jak citlivé je
 > optimum na podmínku**. Změní-li se podmínka na $x + y = c$, je optimum
 > $x = y = c/2$ a $f^* = c^2/2$, takže $\mathrm{d}f^*/\mathrm{d}c = c$. Pro
-> $c = 2$ vychází právě $2 = \lambda$. Multiplikátor je tedy „cena“ podmínky:
-> o kolik by se zhoršilo (nebo zlepšilo) optimum, kdyby se podmínka nepatrně
-> zpřísnila (nebo uvolnila). Velké $\lambda$ znamená, že podmínka optimum
+> $c = 2$ vychází právě $2 = \lambda$. Multiplikátor tedy vyjadřuje změnu
+> optimální hodnoty při nepatrném zpřísnění (nebo uvolnění) podmínky;
+> v ekonomické literatuře se tato veličina označuje jako stínová cena. Velké $\lambda$ znamená, že podmínka optimum
 > silně omezuje; $\lambda = 0$ znamená, že na optimum nemá vliv.
 >
 > **Nerovnostní podmínka, případ SVM.** Úloha: minimalizovat $f(x) = x^2$
@@ -336,8 +336,8 @@ bez podmínek. Standardním nástrojem pro převod jsou Lagrangeovy multiplikát
 > | podmínka je **neaktivní**: optimum ji splňuje s rezervou | $x \ge -1$ | $x = 0$, stejně jako bez podmínky | $\lambda = 0$ |
 >
 > V prvním případě dává $\partial\mathcal{L}/\partial x = 2x - \lambda = 0$
-> v bodě $x = 1$ hodnotu $\lambda = 2$: podmínka optimum posouvá a má
-> nenulovou cenu. Ve druhém případě podmínka nic neomezuje a její
+> v bodě $x = 1$ hodnotu $\lambda = 2$: podmínka optimum posouvá a její
+> multiplikátor je nenulový. Ve druhém případě podmínka nic neomezuje a její
 > multiplikátor je nulový. Obě situace shrnuje podmínka **komplementarity**
 > $\lambda\,(x - 1) = 0$: vždy je nulový buď multiplikátor, nebo rezerva
 > v podmínce. V SVM má každý trénovací bod podmínku
@@ -360,8 +360,8 @@ bez podmínek. Standardním nástrojem pro převod jsou Lagrangeovy multiplikát
 > úlohy, mezi které SVM patří, je maximum duálu vždy rovno optimu primáru.
 > Přesně tento postup se níže provede pro SVM: $\mathcal{L}$ se minimalizuje
 > podle $\mathbf{w}$ a $b$, dosadí se zpět a vznikne duální funkce
-> $L(\boldsymbol\lambda)$ tvaru „lineární člen minus kvadratický člen“, stejně
-> jako $\lambda - \lambda^2/4$ zde.
+> $L(\boldsymbol\lambda)$, která je stejně jako $\lambda - \lambda^2/4$ rozdílem
+> lineárního a kvadratického členu.
 >
 > **Proč je v Lagrangiánu znaménko minus.** Podmínka se zapisuje ve tvaru
 > „výraz $\ge 0$“, tedy $x - 1 \ge 0$, resp. $y_i g(\mathbf{x}_i) - 1 \ge 0$.
@@ -371,27 +371,176 @@ bez podmínek. Standardním nástrojem pro převod jsou Lagrangeovy multiplikát
 > optimum nikdy neleží v bodě, který podmínku porušuje.
 
 Pro SVM se zavede jeden multiplikátor $\lambda_i\ge 0$ pro každý trénovací
-bod, tedy pro každou podmínku $y_i g(\mathbf{x}_i)\ge 1$:
+bod, tedy pro každou podmínku $y_i g(\mathbf{x}_i)\ge 1$. Odvození duální
+úlohy má pět kroků, stejných jako v příkladu s $x \ge 1$: sestavení
+Lagrangiánu, jeho úprava, derivace podle původních proměnných, dosazení zpět
+a zápis výsledku.
 
-$$\mathcal{L}(\mathbf{w}, b, \boldsymbol\lambda) = \frac12\lVert\mathbf{w}\rVert^2 - \sum_i \lambda_i\big[y_i(\mathbf{w}^\top\mathbf{x}_i + b) - 1\big] .$$
+#### Krok 1: Lagrangián
 
-V optimu jsou derivace podle $\mathbf{w}$ a $b$ nulové (stacionarita):
+Podmínka bodu $i$ zapsaná ve tvaru „výraz $\ge 0$“ zní
+$y_i(\mathbf{w}^\top\mathbf{x}_i + b) - 1 \ge 0$. Od účelové funkce se odečte
+každá podmínka vynásobená svým multiplikátorem:
 
-$$\frac{\partial\mathcal{L}}{\partial\mathbf{w}} = 0 \ \Rightarrow\ \mathbf{w} = \sum_i \lambda_i y_i\mathbf{x}_i , \qquad \frac{\partial\mathcal{L}}{\partial b} = 0 \ \Rightarrow\ \sum_i \lambda_i y_i = 0 .$$
+$$\mathcal{L}(\mathbf{w}, b, \boldsymbol\lambda) = \frac12\mathbf{w}^\top\mathbf{w} - \sum_{i=1}^{n} \lambda_i\big[y_i(\mathbf{w}^\top\mathbf{x}_i + b) - 1\big] .$$
 
-První rovnost je klíčová: **vektor $\mathbf{w}$ je lineární kombinací
-trénovacích bodů**. Dosazením zpět do $\mathcal{L}$ zmizí $\mathbf{w}$ i $b$
-a zůstane **duální úloha**:
+Čtverec normy je zde zapsán jako skalární součin vektoru se sebou samým,
+$\lVert\mathbf{w}\rVert^2 = \mathbf{w}^\top\mathbf{w} = w_1^2 + \dots + w_d^2$.
+Jde o totéž číslo, tento zápis se však v dalších krocích snáze upravuje.
+
+#### Krok 2: roznásobení hranaté závorky
+
+Hranatá závorka obsahuje tři členy: $y_i\mathbf{w}^\top\mathbf{x}_i$,
+$y_i b$ a $-1$. Multiplikátor $\lambda_i$ se vynásobí každým z nich a jeden
+součet se rozpadne na tři samostatné součty:
+
+$$\mathcal{L} = \frac12\mathbf{w}^\top\mathbf{w} - \sum_i \lambda_i y_i\,\mathbf{w}^\top\mathbf{x}_i - \sum_i\lambda_i y_i\, b + \sum_i\lambda_i .$$
+
+Poslední člen má kladné znaménko, protože $-\lambda_i\cdot(-1) = +\lambda_i$.
+
+Ve druhém a třetím součtu se dále vytkne vše, co na indexu $i$ nezávisí.
+Práh $b$ je pro všechny body stejný, a proto
+$\sum_i\lambda_i y_i\,b = b\sum_i\lambda_i y_i$. Totéž platí pro $\mathbf{w}$;
+skalární součin je lineární, takže
+$\sum_i\lambda_i y_i\,\mathbf{w}^\top\mathbf{x}_i = \mathbf{w}^\top\big(\sum_i\lambda_i y_i\mathbf{x}_i\big)$.
+Pro dva body lze tuto rovnost ověřit přímo:
+$\lambda_1y_1\,\mathbf{w}^\top\mathbf{x}_1 + \lambda_2y_2\,\mathbf{w}^\top\mathbf{x}_2 = \mathbf{w}^\top(\lambda_1y_1\mathbf{x}_1 + \lambda_2y_2\mathbf{x}_2)$.
+Lagrangián tak nabývá tvaru
+
+$$\mathcal{L} = \frac12\mathbf{w}^\top\mathbf{w} \;-\; \mathbf{w}^\top\Big(\sum_i \lambda_i y_i\mathbf{x}_i\Big) \;-\; b\sum_i\lambda_i y_i \;+\; \sum_i\lambda_i . \qquad \text{(A)}$$
+
+Výraz $\sum_i \lambda_i y_i\mathbf{x}_i$ je pro pevné $\boldsymbol\lambda$
+konstantní vektor dimenze $d$ a $\sum_i\lambda_i y_i$ konstanta. Vzhledem
+k $\mathbf{w}$ a $b$ je tedy (A) kvadratická funkce: první člen je
+kvadratický v $\mathbf{w}$, druhý lineární v $\mathbf{w}$, třetí lineární
+v $b$ a čtvrtý konstantní.
+
+#### Krok 3: derivace podle $\mathbf{w}$ a $b$ (stacionarita)
+
+Pro pevné $\boldsymbol\lambda$ se hledá minimum $\mathcal{L}$ přes
+$\mathbf{w}$ a $b$, a proto se derivace podle nich položí rovny nule.
+Derivace podle vektoru $\mathbf{w} = (w_1, \dots, w_d)$ je vektor derivací
+podle jednotlivých složek. V (A) se vyskytují dva typy členů s $\mathbf{w}$:
+
+| Člen | Rozepsáno po složkách | Derivace podle $w_k$ | Derivace podle $\mathbf{w}$ |
+|:---|:---|:---|:---|
+| $\tfrac12\mathbf{w}^\top\mathbf{w}$ | $\tfrac12(w_1^2 + \dots + w_d^2)$ | $w_k$ | $\mathbf{w}$ |
+| $\mathbf{w}^\top\mathbf{a}$, kde $\mathbf{a}$ nezávisí na $\mathbf{w}$ | $w_1a_1 + \dots + w_da_d$ | $a_k$ | $\mathbf{a}$ |
+
+Jde o vektorové obdoby pravidel $\tfrac{\mathrm{d}}{\mathrm{d}w}\tfrac12 w^2 = w$
+a $\tfrac{\mathrm{d}}{\mathrm{d}w}\,wa = a$ pro jednu proměnnou. V (A) hraje
+roli vektoru $\mathbf{a}$ výraz $\sum_i\lambda_i y_i\mathbf{x}_i$. Třetí
+a čtvrtý člen $\mathbf{w}$ neobsahují, jejich derivace je nulová:
+
+$$\frac{\partial\mathcal{L}}{\partial\mathbf{w}} = \mathbf{w} - \sum_i\lambda_i y_i\mathbf{x}_i = \mathbf{0} \qquad\Rightarrow\qquad \mathbf{w} = \sum_i \lambda_i y_i\mathbf{x}_i . \qquad \text{(B)}$$
+
+Práh $b$ se v (A) vyskytuje jen ve třetím členu, vynásobený číslem
+$-\sum_i\lambda_i y_i$:
+
+$$\frac{\partial\mathcal{L}}{\partial b} = -\sum_i\lambda_i y_i = 0 \qquad\Rightarrow\qquad \sum_i \lambda_i y_i = 0 . \qquad \text{(C)}$$
+
+Rovnost (B) je klíčová: **vektor $\mathbf{w}$ je lineární kombinací
+trénovacích bodů**. Každý bod přispívá vlastním vektorem $\mathbf{x}_i$
+s vahou $\lambda_i y_i$; body s $\lambda_i = 0$ nepřispívají vůbec.
+
+> **Proč podmínka (C) zůstává v duální úloze.** Lagrangián (A) je v $b$
+> lineární. Kdyby $\sum_i\lambda_i y_i \ne 0$, šlo by volbou $b$ dosáhnout
+> libovolně malé hodnoty $\mathcal{L}$ a minimum přes $b$ by neexistovalo
+> (bylo by $-\infty$). Smysluplný dolní odhad tedy dávají jen multiplikátory,
+> které (C) splňují. Proto se (C) nedosazuje, ale stává se podmínkou duální
+> úlohy.
+
+#### Krok 4: dosazení zpět do Lagrangiánu
+
+Vztahy (B) a (C) se dosadí do (A), a to člen po členu:
+
+| Člen v (A) | Po dosazení | Důvod |
+|:---|:---|:---|
+| $\tfrac12\mathbf{w}^\top\mathbf{w}$ | $\tfrac12\mathbf{w}^\top\mathbf{w}$ | zatím beze změny |
+| $-\mathbf{w}^\top\big(\sum_i\lambda_i y_i\mathbf{x}_i\big)$ | $-\mathbf{w}^\top\mathbf{w}$ | závorka je podle (B) přesně $\mathbf{w}$ |
+| $-b\sum_i\lambda_i y_i$ | $0$ | součet je podle (C) nulový; práh z Lagrangiánu zmizí |
+| $\sum_i\lambda_i$ | $\sum_i\lambda_i$ | neobsahuje $\mathbf{w}$ ani $b$ |
+
+Sečtením řádků vychází
+
+$$\mathcal{L} = \frac12\mathbf{w}^\top\mathbf{w} - \mathbf{w}^\top\mathbf{w} + \sum_i\lambda_i = \sum_i\lambda_i - \frac12\mathbf{w}^\top\mathbf{w} .$$
+
+Zbývá vyjádřit $\mathbf{w}^\top\mathbf{w}$ pomocí multiplikátorů. Do obou
+činitelů skalárního součinu se dosadí (B). Aby se oba součty nezaměnily,
+dostane druhý jiný sčítací index $j$. Index je pouze označení:
+$\sum_j\lambda_j y_j\mathbf{x}_j$ je tentýž vektor $\mathbf{w}$ jako
+$\sum_i\lambda_i y_i\mathbf{x}_i$.
+
+$$\mathbf{w}^\top\mathbf{w} = \Big(\sum_i\lambda_i y_i\mathbf{x}_i\Big)^\top\Big(\sum_j\lambda_j y_j\mathbf{x}_j\Big) = \sum_i\sum_j \lambda_i\lambda_j\,y_i y_j\,\mathbf{x}_i^\top\mathbf{x}_j .$$
+
+Druhá rovnost je roznásobení součtu součtem: každý člen prvního součtu se
+násobí každým členem druhého součtu, stejně jako
+$(p + q)(r + s) = pr + ps + qr + qs$. Čísla $\lambda_i, y_i, \lambda_j, y_j$
+se ze skalárního součinu vytknou a uvnitř zůstane jen $\mathbf{x}_i^\top\mathbf{x}_j$.
+Pro $n = 2$ body vznikne $2 \cdot 2 = 4$ členů, jeden pro každou dvojici
+$(i, j)$:
+
+$$\mathbf{w}^\top\mathbf{w} = \underbrace{\lambda_1\lambda_1 y_1y_1\,\mathbf{x}_1^\top\mathbf{x}_1}_{(1,1)} + \underbrace{\lambda_1\lambda_2 y_1y_2\,\mathbf{x}_1^\top\mathbf{x}_2}_{(1,2)} + \underbrace{\lambda_2\lambda_1 y_2y_1\,\mathbf{x}_2^\top\mathbf{x}_1}_{(2,1)} + \underbrace{\lambda_2\lambda_2 y_2y_2\,\mathbf{x}_2^\top\mathbf{x}_2}_{(2,2)} .$$
+
+Odtud pochází součin $\lambda_i\lambda_j\,y_iy_j\,\mathbf{x}_i^\top\mathbf{x}_j$
+v duální úloze: je to příspěvek dvojice bodů $(i, j)$ ke čtverci délky
+vektoru $\mathbf{w}$.
+
+#### Krok 5: duální úloha
+
+Po dosazení zůstane funkce, ve které se nevyskytuje $\mathbf{w}$ ani $b$,
+pouze multiplikátory a skalární součiny dvojic trénovacích bodů:
+
+$$L(\boldsymbol\lambda) = \sum_i \lambda_i - \frac12\sum_i\sum_j\lambda_i\lambda_j\,y_i y_j\,\mathbf{x}_i^\top\mathbf{x}_j .$$
+
+Podobně jako $q(\lambda)$ v rámečku výše je $L(\boldsymbol\lambda)$ pro
+každé přípustné $\boldsymbol\lambda$ dolním odhadem optima primáru,
+a proto se **maximalizuje**. Přípustná jsou nezáporná $\lambda_i$ splňující
+(C). Vzniká **duální úloha**:
 
 $$\max_{\boldsymbol\lambda}\ L(\boldsymbol\lambda) = \sum_i \lambda_i - \frac12\sum_{i,j}\lambda_i\lambda_j\,y_i y_j\,\mathbf{x}_i^\top\mathbf{x}_j \qquad \text{za podmínek}\qquad \sum_i\lambda_i y_i = 0,\quad \lambda_i\ge 0 .$$
 
-Rozhodovací funkce pro nový bod $\mathbf{x}$ vznikne dosazením
-$\mathbf{w}=\sum_i\lambda_i y_i\mathbf{x}_i$ do $g(\mathbf{x})$:
+**Maticový zápis.** Dvojitý součet má tvar $\boldsymbol\lambda^\top Q\boldsymbol\lambda = \sum_{i,j}\lambda_i Q_{ij}\lambda_j$
+s maticí $Q_{ij} = y_iy_j\,\mathbf{x}_i^\top\mathbf{x}_j$, tedy
+$Q = (\mathbf{y}\mathbf{y}^\top)\odot(XX^\top)$, kde $\odot$ je násobení
+prvek po prvku. Duální funkce se pak zapíše bez indexů jako
 
-$$h(\mathbf{x}) = \sum_{i\in SV}\lambda_i y_i\,\mathbf{x}_i^\top\mathbf{x} + b .$$
+$$L(\boldsymbol\lambda) = \mathbf{1}^\top\boldsymbol\lambda - \frac12\boldsymbol\lambda^\top Q\boldsymbol\lambda .$$
+
+V tomto tvaru ji počítá funkce `dual_objective` (s maticí jádra místo
+$XX^\top$, odd. 6 a 8).
+
+#### Rozhodovací funkce
+
+Rozhodovací funkce pro nový bod $\mathbf{x}$ vznikne dosazením (B) do
+$g(\mathbf{x}) = \mathbf{w}^\top\mathbf{x} + b$ a vytknutím čísel ze
+skalárního součinu stejně jako v kroku 2:
+
+$$h(\mathbf{x}) = \Big(\sum_i\lambda_i y_i\mathbf{x}_i\Big)^\top\mathbf{x} + b = \sum_{i\in SV}\lambda_i y_i\,\mathbf{x}_i^\top\mathbf{x} + b .$$
 
 Sčítá se jen přes support vektory (SV), protože všechny ostatní body mají
-$\lambda_i = 0$.
+$\lambda_i = 0$. Práh $b$ se v klasickém SVM dopočítá z libovolného support
+vektoru $\mathbf{x}_s$ na okraji pásma: z $y_s(\mathbf{w}^\top\mathbf{x}_s + b) = 1$
+a $y_s^2 = 1$ plyne $b = y_s - \mathbf{w}^\top\mathbf{x}_s$.
+
+> **Kontrolní příklad se dvěma body.** Body $\mathbf{x}_1 = (1, 1)$ s třídou
+> $y_1 = +1$ a $\mathbf{x}_2 = (-1, -1)$ s třídou $y_2 = -1$.
+>
+> 1. Skalární součiny: $\mathbf{x}_1^\top\mathbf{x}_1 = 2$,
+>    $\mathbf{x}_2^\top\mathbf{x}_2 = 2$, $\mathbf{x}_1^\top\mathbf{x}_2 = -2$.
+> 2. Matice $Q$: $Q_{11} = (+1)(+1)\cdot 2 = 2$, $Q_{22} = (-1)(-1)\cdot 2 = 2$,
+>    $Q_{12} = Q_{21} = (+1)(-1)\cdot(-2) = 2$.
+> 3. Podmínka (C): $\lambda_1 - \lambda_2 = 0$, tedy $\lambda_1 = \lambda_2 = \lambda$.
+> 4. Duální funkce: $L(\lambda) = 2\lambda - \tfrac12(2 + 2 + 2 + 2)\,\lambda^2 = 2\lambda - 4\lambda^2$.
+> 5. Maximum: $L'(\lambda) = 2 - 8\lambda = 0$, tedy $\lambda = \tfrac14$
+>    a $L = \tfrac12 - \tfrac14 = \tfrac14$.
+> 6. Vektor vah z (B): $\mathbf{w} = \tfrac14(+1)(1, 1) + \tfrac14(-1)(-1, -1) = (\tfrac12, \tfrac12)$.
+> 7. Práh z bodu $\mathbf{x}_1$: $b = y_1 - \mathbf{w}^\top\mathbf{x}_1 = 1 - 1 = 0$.
+>
+> Kontrola: hodnota primáru $\tfrac12\mathbf{w}^\top\mathbf{w} = \tfrac12\cdot\tfrac12 = \tfrac14$
+> je rovna maximu duálu. Šířka pásma $2/\lVert\mathbf{w}\rVert = 2\sqrt2$
+> je rovna vzdálenosti obou bodů $\lVert\mathbf{x}_1 - \mathbf{x}_2\rVert = \sqrt8 = 2\sqrt2$:
+> oba body leží na okrajích pásma a oba jsou support vektory.
 
 **Čtyři důvody, proč se SVM řeší v duálu:**
 
@@ -399,7 +548,7 @@ $\lambda_i = 0$.
 |:---:|:---|:---|
 | a) | **kernelový trik** | data vstupují do duálu i do $h(\mathbf{x})$ jen přes skalární součiny $\mathbf{x}_i^\top\mathbf{x}_j$, které lze nahradit jádrem $K(\mathbf{x}_i,\mathbf{x}_j)$ (odd. 8) |
 | b) | **úspornost** | duál má $n$ proměnných (počet bodů), primár $d$ (počet příznaků); při málo vzorcích a mnoha příznacích, typických pro medicínská data, je duál menší |
-| c) | **support vektory** | duál je odhalí přímo: jsou to body s $\lambda_i > 0$ |
+| c) | **support vektory** | duál je určuje přímo: jsou to body s $\lambda_i > 0$ |
 | d) | **standardní QP** | duál je kvadratický program s jednoduchými podmínkami, pro který existují ověřené řešiče |
 
 > **Význam hodnot $\lambda_i$ (podmínky KKT).** V optimu platí pro každý
@@ -427,20 +576,56 @@ Primár se rozšíří o trest za porušení:
 
 $$\min_{\mathbf{w},\,b,\,\boldsymbol\xi}\ \frac12\lVert\mathbf{w}\rVert^2 + C\sum_i\xi_i \qquad\text{za podmínek}\qquad y_i(\mathbf{w}^\top\mathbf{x}_i + b)\ge 1 - \xi_i,\quad \xi_i\ge 0 .$$
 
-**Parametr $C$ je regularizace.** Určuje, kolik stojí porušení pásma ve
-srovnání s jeho šířkou:
+**Parametr $C$ je regularizace.** Určuje váhu trestu za porušení pásma
+vzhledem k jeho šířce:
 
 | $C$ | Pásmo | Chování |
 |:---|:---|:---|
 | malé | široké, „měkké“ | toleruje body v pásmu i chyby; mnoho support vektorů; riziko **podučení** |
-| velké | úzké, „tvrdé“ | snaží se zařadit správně každý trénovací bod; méně support vektorů; riziko **přeučení** |
+| velké | úzké, „tvrdé“ | vynucuje správné zařazení co největšího počtu trénovacích bodů; méně support vektorů; riziko **přeučení** |
 
-V duálu se $C$ projeví mimořádně jednoduše: podmínka $\lambda_i\ge 0$ se
-změní na **box**
+V duálu se $C$ projeví jedinou změnou: podmínka $\lambda_i\ge 0$ přejde
+v **box**
 
 $$0 \le \lambda_i \le C .$$
 
-Nic jiného se v duální úloze nemění.
+Nic jiného se v duální úloze nemění. Proč tomu tak je, ukazuje odvození
+stejnými pěti kroky jako v odd. 4.
+
+**Krok 1: Lagrangián.** Úloha má nyní dvě sady podmínek. Podmínka
+$y_i(\mathbf{w}^\top\mathbf{x}_i + b) \ge 1 - \xi_i$ ve tvaru „výraz $\ge 0$“
+zní $y_i(\mathbf{w}^\top\mathbf{x}_i + b) - 1 + \xi_i \ge 0$ a dostane
+multiplikátor $\lambda_i \ge 0$. Podmínka $\xi_i \ge 0$ dostane vlastní
+multiplikátor $\mu_i \ge 0$:
+
+$$\mathcal{L} = \frac12\mathbf{w}^\top\mathbf{w} + C\sum_i\xi_i - \sum_i\lambda_i\big[y_i(\mathbf{w}^\top\mathbf{x}_i + b) - 1 + \xi_i\big] - \sum_i\mu_i\xi_i .$$
+
+**Krok 2: úprava.** Po roznásobení hranaté závorky se všechny členy
+obsahující $\xi_i$ seskupí do jednoho součtu:
+
+$$\mathcal{L} = \underbrace{\frac12\mathbf{w}^\top\mathbf{w} - \mathbf{w}^\top\Big(\sum_i\lambda_i y_i\mathbf{x}_i\Big) - b\sum_i\lambda_i y_i + \sum_i\lambda_i}_{\text{přesně (A) z odd. 4}} \;+\; \sum_i\big(C - \lambda_i - \mu_i\big)\,\xi_i .$$
+
+Člen $C\xi_i$ pochází z trestu, $-\lambda_i\xi_i$ z hranaté závorky
+a $-\mu_i\xi_i$ z podmínky $\xi_i \ge 0$.
+
+**Krok 3: derivace.** Derivace podle $\mathbf{w}$ a $b$ jsou stejné jako
+v odd. 4, protože poslední součet $\mathbf{w}$ ani $b$ neobsahuje. Platí
+tedy opět (B) a (C). Nová je derivace podle $\xi_i$, která se vyskytuje jen
+v posledním součtu:
+
+$$\frac{\partial\mathcal{L}}{\partial\xi_i} = C - \lambda_i - \mu_i = 0 \qquad\Rightarrow\qquad \lambda_i = C - \mu_i .$$
+
+**Krok 4: dosazení.** Závorka $(C - \lambda_i - \mu_i)$ je podle kroku 3
+nulová, a proto celý poslední součet zmizí. Zbude přesně Lagrangián (A)
+tvrdého pásma a dosazení (B) a (C) dá **stejnou duální funkci**
+$L(\boldsymbol\lambda)$ jako v odd. 4.
+
+**Krok 5: box.** Multiplikátor $\mu_i$ se v $L(\boldsymbol\lambda)$
+nevyskytuje, zůstane po něm jen požadavek $\mu_i \ge 0$. Z rovnosti
+$\lambda_i = C - \mu_i$ plyne $\lambda_i \le C$ a spolu s $\lambda_i \ge 0$
+vzniká box $0 \le \lambda_i \le C$. Případ $\lambda_i = C$ odpovídá
+$\mu_i = 0$: podmínka $\xi_i \ge 0$ není aktivní, tedy $\xi_i > 0$ a bod
+leží uvnitř pásma nebo na nesprávné straně (podmínky KKT v odd. 4).
 
 ![Soft margin](docs/img/soft_margin_c.png)
 
@@ -459,12 +644,16 @@ o práh, $\tilde{\mathbf{w}} = (\mathbf{w}, b)$. Pak
 $$\tilde{\mathbf{w}}^\top\tilde{\mathbf{x}} = \mathbf{w}^\top\mathbf{x} + b , \qquad \tilde{\mathbf{x}}_i^\top\tilde{\mathbf{x}}_j = \mathbf{x}_i^\top\mathbf{x}_j + 1 .$$
 
 Model už žádný samostatný $b$ nemá, a proto v duálu odpadá i podmínka
-$\sum_i\lambda_i y_i = 0$. Zůstává jen box. Pro libovolné jádro to znamená
+$\sum_i\lambda_i y_i = 0$. Zůstává jen box. V odvození z odd. 4 se pouze
+všude píše $\tilde{\mathbf{w}}$ a $\tilde{\mathbf{x}}_i$ místo $\mathbf{w}$
+a $\mathbf{x}_i$: v Lagrangiánu chybí třetí člen s $b$, krok 3 má jen
+derivaci podle $\tilde{\mathbf{w}}$, podmínka (C) nevznikne a v duální
+funkci stojí $\tilde{\mathbf{x}}_i^\top\tilde{\mathbf{x}}_j = \mathbf{x}_i^\top\mathbf{x}_j + 1$. Pro libovolné jádro to znamená
 použít **efektivní jádro**
 
 $$K_{\text{eff}}(\mathbf{a}, \mathbf{b}) = K(\mathbf{a}, \mathbf{b}) + 1 .$$
 
-V kódu to obstarává předvyplněná metoda `KernelSVM._effective_gram`.
+V kódu tuto úpravu provádí předvyplněná metoda `KernelSVM._effective_gram`.
 Duální úloha a rozhodovací funkce mají tvar
 
 $$\max_{0\le\boldsymbol\lambda\le C}\ L(\boldsymbol\lambda) = \sum_i \lambda_i - \frac12\sum_{i,j}\lambda_i\lambda_j\,y_i y_j\,K_{\text{eff}}(\mathbf{x}_i,\mathbf{x}_j),$$
@@ -487,6 +676,13 @@ nástroj z Cvičení 11, gradientní metodu, jen s opačným znaménkem kroku
 (*výstup*, nikoli sestup). Gradient duální funkce je
 
 $$\frac{\partial L}{\partial\boldsymbol\lambda} = \mathbf{1} - Q\boldsymbol\lambda, \qquad Q_{ij} = y_i y_j K_{\text{eff}}(\mathbf{x}_i,\mathbf{x}_j) .$$
+
+Vychází z maticového zápisu $L = \mathbf{1}^\top\boldsymbol\lambda - \tfrac12\boldsymbol\lambda^\top Q\boldsymbol\lambda$
+(odd. 4) podle stejných pravidel jako derivace podle $\mathbf{w}$ v kroku 3:
+derivace $\mathbf{1}^\top\boldsymbol\lambda$ je $\mathbf{1}$ a derivace
+$\tfrac12\boldsymbol\lambda^\top Q\boldsymbol\lambda$ je pro symetrickou
+matici $Q$ rovna $Q\boldsymbol\lambda$ (pro $Q = I$ jde přesně o pravidlo
+$\tfrac12\mathbf{w}^\top\mathbf{w} \to \mathbf{w}$).
 
 Ručně ho však **nepočítáte**: spočítá ho autograd z hodnoty $L(\boldsymbol\lambda)$,
 stejně jako v Cvičení 11 počítal gradient ztráty. Jedna iterace má tři kroky:
@@ -539,18 +735,18 @@ $$K(\mathbf{a}, \mathbf{b}) = \varphi(\mathbf{a})\cdot\varphi(\mathbf{b}),$$
 aniž bychom $\varphi$ kdy sestavili. Takové funkci $K$ se říká **jádro**
 (*kernel*). Algoritmus SVM se nemění: dostane jinou matici $K$.
 
-**Polynom stupně 2 na vlastní oči.** Pro 2D body
+**Příklad: polynomiální jádro stupně 2.** Pro 2D body
 $\mathbf{a} = (a_1, a_2)$ a $\mathbf{b} = (b_1, b_2)$:
 
 $$(\mathbf{a}^\top\mathbf{b})^2 = (a_1b_1 + a_2b_2)^2 = a_1^2b_1^2 + 2a_1a_2b_1b_2 + a_2^2b_2^2 = \varphi(\mathbf{a})\cdot\varphi(\mathbf{b}),$$
 
 $$\text{kde}\qquad \varphi(\mathbf{x}) = \big(x_1^2,\ \sqrt2\,x_1x_2,\ x_2^2\big) .$$
 
-Jádro $(\mathbf{a}^\top\mathbf{b})^2$ stojí jeden skalární součin ve 2D
-a jedno umocnění. Zobrazení $\varphi$ vede do 3D. Pro polynom stupně $r$
-nad $p$ příznaky má $\varphi$ přibližně $p^r/r!$ složek (pro 30 příznaků
-a $r = 3$ přesně $\binom{32}{3} = 4\,960$), jádro však stále stojí jeden
-skalární součin v původním prostoru. Shodu jádra se skalárním součinem přes
+Výpočet jádra $(\mathbf{a}^\top\mathbf{b})^2$ vyžaduje jeden skalární
+součin ve 2D a jedno umocnění. Zobrazení $\varphi$ vede do 3D. Pro polynom
+stupně $r$ nad $p$ příznaky má $\varphi$ přibližně $p^r/r!$ složek (pro 30
+příznaků a $r = 3$ přesně $\binom{32}{3} = 4\,960$), výpočet jádra však
+stále vyžaduje jen jeden skalární součin v původním prostoru. Shodu jádra se skalárním součinem přes
 $\varphi$ pro $r = 2$ ověříte ve funkci `verify_kernel_trick`.
 
 **RBF jádro.** Pro gaussovské jádro
@@ -567,10 +763,11 @@ u počátku a vnější daleko od něj; oddělí je **rovina**. 3) Prostor RBF j
 má nekonečně mnoho rozměrů a nakreslit ho nelze. Panel ukazuje jeho projekci
 do dvou hlavních komponent (*kernel PCA*: spektrální rozklad centrované
 Gramovy matice). I v této projekci jsou třídy oddělitelné přímkou, což
-dokládá, že zobrazení funguje, přestože ho nelze zapsat.*
+dokládá oddělitelnost tříd v prostoru $\varphi$, přestože zobrazení nelze
+explicitně zapsat.*
 
-> **Opakující se motiv: zobraz data do prostoru, kde úloha jde vyřešit.**
-> Potřetí v tomto předmětu: spektrální shlukování v Cvičení 04 zobrazilo body
+> **Společný princip: zobrazení dat do prostoru, ve kterém je úloha řešitelná.**
+> Tento princip se v předmětu uplatňuje potřetí: spektrální shlukování v Cvičení 04 zobrazilo body
 > do prostoru vlastních vektorů Laplaceovy matice, PCA v Cvičení 05 do prostoru
 > hlavních komponent a SVM s jádrem do prostoru $\varphi$. Rozdíl je v tom, že
 > zde nový prostor nikdy nesestavujeme.
@@ -627,13 +824,13 @@ nulou.
 > **Implementuje se, jak se jádro počítá; volí se experimentem (validací),
 > nikoli odvozením.** Pro 2D data lze vhodné jádro odhadnout pohledem.
 > Pro 30 příznaků breast cancer to nelze. Jádro i jeho parametry se volí
-> podle výsledku na datech, která model při tréninku neviděl. Kód proto jádro
+> podle výsledku na datech, která nebyla použita při tréninku. Kód proto jádro
 > nevybírá: jméno jádra a parametry jsou v `config.yaml` a tovární funkce
 > `make_kernel` z nich jádro sestaví (vzor **Strategy + Factory**, jako
 > `Initializer` v Cvičení 03).
 
-> **Dependency injection.** `KernelSVM` si jádro nevytváří. Dostane hotovou
-> instanci v konstruktoru, `KernelSVM(kernel, c, lr, n_iters)`. Díky tomu
+> **Dependency injection.** Třída `KernelSVM` jádro nevytváří; hotová
+> instance jádra se předává konstruktoru, `KernelSVM(kernel, c, lr, n_iters)`. Díky tomu
 > funguje s jakýmkoli jádrem, a to i s takovým, které v knihovně zatím není,
 > a testy SVM mohou používat hotové `LinearKernel` nezávisle na tom, zda je
 > RBF jádro dokončené.
@@ -961,10 +1158,10 @@ Měňte **pouze** `config.yaml` a pozorujte výpisy a grafy v `graphs/`:
    $\lambda_i$ dosáhlo hodnoty 10, a zopakujte pokus s `training.n_iters: 30000`.
    Co to říká o konvergenci gradientního výstupu pro velká $C$?
 
-> **Pozor, výběr podle testovacích dat je únik informace.** Vyberete-li jádro
-> a $C$ podle nejlepší přesnosti na **testovacích** datech, zvolili jste
-> nastavení, které sedí právě jim, a skutečná chyba na nových pacientech bude
-> horší. Správně se hyperparametry ladí na zvláštní validační části nebo
+> **Upozornění: výběr podle testovacích dat je únik informace.** Vyberou-li
+> se jádro a $C$ podle nejlepší přesnosti na **testovacích** datech, je
+> zvolené nastavení přizpůsobené právě těmto datům a skutečná chyba na nových
+> pacientech bude vyšší. Správně se hyperparametry ladí na zvláštní validační části nebo
 > křížovou validací (Cvičení 06). Fáze B2 testovací data používá jen pro
 > ilustraci vlivu $C$.
 
@@ -1039,8 +1236,8 @@ git push
 > **Toto cvičení nemá automatické testy na GitHubu.** Stejně jako
 > v Cvičení 11 zde **záměrně chybí** workflow GitHub Actions (složka
 > `.github/workflows/`). Instalace knihovny PyTorch při každém `push` by
-> kontrolu neúměrně zpomalila. U commitu se proto nezobrazí zelená fajfka ani
-> červený křížek a záložka **Actions** zůstane prázdná. Nejde o chybu.
+> kontrolu neúměrně zpomalila. U commitu se proto nezobrazí stav kontroly
+> (úspěch ani selhání) a záložka **Actions** zůstane prázdná. Nejde o chybu.
 
 > **Testy spouštějte lokálně.** Před odevzdáním spusťte ve virtuálním
 > prostředí

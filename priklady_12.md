@@ -3,9 +3,9 @@
 SVM a kernelový trik: šířka pásma, Gramovy matice jader, kernelový trik
 na konkrétních vektorech, duální účelová funkce a krok projektovaného
 gradientního výstupu, rozhodovací funkce se zahrnutým biasem a úvahy
-o parametrech $C$ a $\gamma$. Příklady procvičují **přesně tu notaci a ty
-výpočty**, se kterými pracujete v `src/kernels.py` a `src/svm.py`. Čísla jsou
-volena tak, aby se dala spočítat na papíře.
+o parametrech $C$ a $\gamma$. Příklady používají **stejnou notaci a stejné
+výpočty** jako `src/kernels.py` a `src/svm.py`. Hodnoty jsou zvoleny tak, aby
+výpočet bylo možné provést ručně.
 
 **Řešení nejsou součástí repozitáře.** Výsledky si ověřte u vyučujícího nebo
 výpočtem svými funkcemi ze `src/`, jakmile je doplníte (ukázka je na konci
@@ -34,7 +34,7 @@ Značení je stejné jako v kódu:
 
 ## Příklad 1 — Hranice, pásmo a vzdálenost bodů
 
-Lineární SVM ve 2D našlo hranici s $\mathbf{w} = (3,\ 4)$ a $b = -5$.
+Výsledkem tréninku lineárního SVM ve 2D je hranice s $\mathbf{w} = (3,\ 4)$ a $b = -5$.
 
 **Úkoly:**
 
@@ -68,12 +68,12 @@ $\mathbf{x}_3 = (1, 1)$, tedy `x = [[1, 0], [0, 1], [1, 1]]`.
 - **d)** Ověřte na matici RBF z bodu c): je symetrická? Co je na diagonále
   a proč? Který pár bodů je si nejméně podobný?
 - **e)** Jak by vypadala RBF matice pro $\gamma\to\infty$ a pro $\gamma\to 0$?
-  Co by to znamenalo pro schopnost SVM rozlišovat body?
+  Jaký by to mělo důsledek pro schopnost SVM rozlišovat body?
 - **f)** Zapište matici $K_{\text{eff}} = K + 1$ pro lineární jádro z bodu a).
 
 ---
 
-## Příklad 3 — Kernelový trik na vlastní oči
+## Příklad 3 — Kernelový trik na konkrétních vektorech
 
 Pro polynomiální jádro stupně 2 ve 2D platí
 $\varphi(\mathbf{x}) = (x_1^2,\ \sqrt2\,x_1x_2,\ x_2^2)$.
@@ -149,18 +149,18 @@ Natrénované RBF SVM s $\gamma = \ln 2$ má tři support vektory:
 - **a)** Po tréninku s $C = 1$ vyšlo $\boldsymbol\lambda = (0;\ 0{,}3;\ 1;\ 0;\ 1;\ 0{,}7)$.
   Které body jsou support vektory? Které leží přesně na okraji pásma a které
   uvnitř pásma nebo na nesprávné straně?
-- **b)** Bod 4 ($\lambda_4 = 0$) z trénovacích dat odstraníme a model
-  natrénujeme znovu. Změní se hranice? A při odstranění bodu 3?
+- **b)** Bod 4 ($\lambda_4 = 0$) se z trénovacích dat odstraní a model se
+  natrénuje znovu. Změní se hranice? A při odstranění bodu 3?
 - **c)** Model má 398 support vektorů z 398 trénovacích bodů, trénovací
   přesnost 1,000 a testovací 0,63. Která z hodnot $C$, $\gamma$ je
   pravděpodobně příliš velká a proč?
 - **d)** Při zvětšování $C$ od 0,01 do 1 se šířka pásma zmenšila a počet
   support vektorů klesl. Vysvětlete obojí pomocí boxu $0\le\lambda_i\le C$.
 - **e)** Krok tréninku `lr` byl zvětšen desetkrát a $L(\boldsymbol\lambda)$
-  během tréninku místo růstu kleslo do záporných hodnot. Co se stalo?
+  během tréninku místo růstu kleslo do záporných hodnot. Jaká je příčina?
   Jak souvisí stabilní krok s největším vlastním číslem matice $Q$?
-- **f)** Proč se před tréninkem SVM příznaky standardizují? Co by se stalo
-  s RBF jádrem, kdyby jeden příznak byl v mm a ostatní v m?
+- **f)** Proč se před tréninkem SVM příznaky standardizují? Jaký vliv by
+  na RBF jádro mělo, kdyby jeden příznak byl v mm a ostatní v m?
 
 ---
 
